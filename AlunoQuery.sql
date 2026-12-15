@@ -127,6 +127,32 @@ BEGIN
 END
 GO
 
+CREATE OR ALTER PROCEDURE SP_CadastrarAluno
+	@pRA INT,
+	@pNOME VARCHAR(50),
+	@pCPF VARCHAR(11),
+	@pTELEFONE NVARCHAR(11),
+	@pTIPOTELEFONE VARCHAR(15)
+AS
+BEGIN
+	INSERT INTO Aluno_ VALUES( @pRA, @pNOME, @pCPF)
+	IF @pTELEFONE IS NOT NULL AND @pTIPOTELEFONE
+	BEGIN
+		INSERT INTO Telefone VALUES( @pRA, @pTELEFONE, @pTIPOTELEFONE)
+	END
+END
+GO
+
+CREATE OR ALTER PROCEDURE CRIA_MATRICULA(
+	@Aluno INT NOT NULL,
+	@Ano INT NOT NULL,
+	@Semestre INT NOT NULL
+)
+AS
+BEGIN
+	INSERT INTO Matricula_ VALUES (@Aluno, @Ano, @Semestre, 'A')
+END
+
 CREATE TRIGGER CalculaMedia
 ON dbo.DisciplinaMatricula_
 AFTER INSERT
@@ -174,7 +200,6 @@ BEGIN
 END
 GO
 
-
 CREATE TRIGGER trg_AtualizaSituacao
 ON dbo.DisciplinaMatricula_
 AFTER INSERT, UPDATE
@@ -201,4 +226,37 @@ BEGIN
     INNER JOIN INSERTED i ON d.id = i.id;
 END
 GO
-DROP TRIGGER trg_AtualizaSituacao
+
+CREATE OR ALTER PROCEDURE Encerrar_Semestre(
+	@Situacao VARCHAR(20),
+	@Ano INT,
+	@Semestre INT
+) AS 
+BEGIN
+	SET NOCOUNT ON;
+
+	DECLARE @matricula INT;
+	DECLARE @ra INT
+
+	DECLARE curMatriculas CURSOR LOCAL FAST_FORWARD FOR
+		SELECT m.codigo, m.Aluno
+		FROM Matricula_ m 
+		WHERE m.ano = @Ano
+		AND m.Semestre = @Semestre;
+
+	OPEN curMatriculas;
+
+	FETCH NEXT FROM curMatriculas
+	INTO @matricula, @ra;
+
+	WHILE @@FETCH_STATUS = 0
+	BEGIN
+		PRINT 'Processando matricula: ' + CAST(@matricula AS VARCHAR)
+		+ ' | ra ' + cast (@ra AS VARCHAR);
+		FETCH NEXT FROM curMatriculas
+		INTO @codigoMatricula, @ra;
+	END;
+CLOSE curMatriculas;
+DEALLOCATE curMatriculas;	
+END
+GO
