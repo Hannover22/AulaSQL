@@ -107,6 +107,6 @@ O prazo de devolução utilizado no sistema é de 7 dias.
 
 Desenvolvido por [Hannover22](https://github.com/Hannover22).
 
----
+----
 
 *Repositório desenvolvido para fins educacionais, reunindo atividades práticas e projetos de aprendizado em banco de dados.*
